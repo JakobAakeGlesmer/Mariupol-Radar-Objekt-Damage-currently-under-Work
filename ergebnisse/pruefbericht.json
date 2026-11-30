@@ -1,0 +1,16 @@
+{
+  "szenen": 100,
+  "tage": 33,
+  "gebaeude": 37089,
+  "zeilen": 3708900,
+  "status": {
+    "ausserhalb": 1516585,
+    "keine_gueltigen_pixel": 768109,
+    "kein_pixelzentrum": 1178,
+    "messwerte": 1423028
+  },
+  "strukturprobleme": [],
+  "gebaeude_ohne_messwerte": 15,
+  "gebaeude_mit_3_tagen_vor_und_nach_24_02": 37074,
+  "median_beobachtungstage": 28
+}

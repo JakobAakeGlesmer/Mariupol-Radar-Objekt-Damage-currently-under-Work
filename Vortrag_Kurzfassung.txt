@@ -1,0 +1,7 @@
+1. Ziel: Gebäudeschäden in Mariupol aus optischen und Radar-Zeitreihen erkennen und den Zusatznutzen ihrer Fusion messen.
+2. Praktischer Stand: Ein lauffähiges Python-Skript extrahiert pro Gebäude acht spektrale Mediane, NDVI und Qualitätszahlen. 100 PlanetScope-Szenen wurden auf dem eigenen Rechner verarbeitet.
+3. Code zeigen: buildings() liest GeoPackage, main() findet Szenen, geometry_window/geometry_mask schneiden Gebäude-Pixel aus, valid setzt Qualitätsfilter, np.median erzeugt Merkmale, csv.writer speichert.
+4. Grafik zeigen: ergebnisse/Erste_Analyse.html. 33 Aufnahmetage, große Schwankungen der Verfügbarkeit. Mehrfachaufnahmen eines Gebäudes am selben Tag zählen nur einmal.
+5. Erste Aussage: Für 37.074 Gebäude liegen vor und nach dem 24.02. Messwerte vor. Die Datenbasis erlaubt einen Vorher-Nachher-Vergleich; sie beweist keine Schadenserkennung.
+6. Grenze: Lücke 21.02.–13.03.; Schadensdatum nur als Intervall. Kleine Gebäude, Mischpixel, Registrierung und Referenzzuordnung bleiben Herausforderungen.
+7. Nächster Schritt: Tagesauswahl, Baseline, datierte Referenzlabels und räumlich getrennte Modellprüfung. Radar-/Fusionsvergleich noch ausstehend.

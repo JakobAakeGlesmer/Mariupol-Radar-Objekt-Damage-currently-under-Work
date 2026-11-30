@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.tif
+*.tiff
+*.gpkg
+*.zip
+data/
+Auswertung_gesamt/
+Auswertung_test/
