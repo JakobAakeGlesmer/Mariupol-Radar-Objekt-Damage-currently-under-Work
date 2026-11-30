@@ -7,3 +7,6 @@ __pycache__/
 data/
 Auswertung_gesamt/
 Auswertung_test/
+
+*.sqlite
+*.sqlite-*
