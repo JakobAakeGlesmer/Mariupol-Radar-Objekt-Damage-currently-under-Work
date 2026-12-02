@@ -3,6 +3,7 @@ import argparse,json,sqlite3,webbrowser,threading
 from pathlib import Path
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from urllib.parse import urlparse,parse_qs
+from reference_states import summarize
 
 ROOT=Path(__file__).resolve().parent
 def start(database,port,open_browser):
@@ -17,7 +18,12 @@ def start(database,port,open_browser):
                     data=(ROOT/name).read_bytes();mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8'}[name.split('.')[-1]]
                 else:
                     with connect() as c:
-                        if u.path=='/api/meta': result=json.loads(c.execute("SELECT value FROM meta WHERE key='summary'").fetchone()[0])
+                        if u.path=='/api/meta':
+                            result=json.loads(c.execute("SELECT value FROM meta WHERE key='summary'").fetchone()[0])
+                            result['reference_dates']=[r[0] for r in c.execute('SELECT DISTINCT day FROM refs WHERE day IS NOT NULL ORDER BY day')]
+                        elif u.path=='/api/reference-states':
+                            cutoff=q.get('date',[''])[0]
+                            result={'date':cutoff,'states':summarize(c.execute('SELECT * FROM refs').fetchall(),cutoff)}
                         elif u.path=='/api/buildings':
                             result=[dict(r) for r in c.execute('SELECT * FROM buildings')]
                             for r in result:r['geom']=json.loads(r['geom'])
@@ -45,3 +51,4 @@ def start(database,port,open_browser):
 
 if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('--db',type=Path,default=ROOT/'map.sqlite');a.add_argument('--port',type=int,default=8765);a.add_argument('--no-browser',action='store_true');p=a.parse_args();start(p.db,p.port,not p.no_browser)
+

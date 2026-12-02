@@ -46,3 +46,7 @@ Rohdaten sind nicht enthalten. Die Analyse benötigt die lokal erzeugte Datei `A
 
 ## Weitere Arbeit
 Tagesweise Messreihen zusammenstellen, Lagegenauigkeit prüfen, datierte Referenzlabels zuordnen, optische Modelle und Radar-/Fusionsmodelle mit räumlich getrennten Testgebäuden vergleichen. Eine erste lokale interaktive Gebäudekarte ist unter `karte/` implementiert: Grundrisse anklicken, optische Messreihen und eindeutig zugeordnete UNOSAT-Beobachtungen ansehen. Radar und Fusion bleiben noch offen. Start und Datenaufbereitung: [Kartenanleitung](karte/ANLEITUNG.md). Die Datenbank wird separat bereitgestellt und nicht in Git gespeichert.
+
+
+## Datierte Referenzkarte
+Die Karte unterstützt eine Datumsauswahl, Schadensfarben aus UNOSAT und einen anklickbaren Beobachtungsverlauf je Gebäude. Maßgeblich ist die letzte dokumentierte Bewertung bis zum gewählten Datum, nicht ein interpolierter Zustand. Die vorhandene `map.sqlite` bleibt kompatibel. Anleitung: [karte/ANLEITUNG.md](karte/ANLEITUNG.md).

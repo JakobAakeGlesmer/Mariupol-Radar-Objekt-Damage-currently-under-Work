@@ -44,3 +44,15 @@ Die CRS-Annahme gilt nur für die hier geprüfte Gebäudebasis mit undefiniertem
 `build_map.py` liest GeoPackage-Geometrien, transformiert Koordinaten, importiert die vollständigen Szenen-CSV-Dateien und ordnet Referenzpunkte räumlich zu. `server.py` liest die SQLite-Datenbank, wählt Tagesmessungen und liefert Daten lokal an `app.js`. `app.js` zeichnet Grundrisse, Diagramme und Referenztabellen.
 
 Die Datenbank wird nicht mit Git versioniert. Für unabhängige Reproduktion müssen Quelldaten oder das separat bereitgestellte Kartenpaket verfügbar sein. Backend/API, Datenauswahl und Datenbankintegrität sind automatisiert geprüft; visuelle Browserprüfung war in der Erstellungsumgebung nicht möglich.
+
+
+## Update: datierte Referenzkarte
+Oben die Kartenfarbe **UNOSAT-Schadensklassen bis Datum** wählen. Datum direkt eingeben, Zeitschieber bewegen oder **Abspielen** drücken. Die Farben zeigen die letzte dokumentierte Bewertung jedes Referenzpunktes bis zum gewählten Datum; das ist keine Bestätigung des Gebäudezustands an diesem Datum. Im Detail stehen die tatsächlichen Beobachtungsdaten. Vor der ersten Bewertung bleibt ein Gebäude grau. Es wird weder interpoliert noch ein Schaden rückwirkend eingetragen.
+
+Grün = kein sichtbarer Schaden; Gelb = möglicher Schaden; Orange = mäßiger Schaden; Rot = schwerer Schaden; Dunkelrot = zerstört; Violett = abweichende Bewertungen; Grau = unbekannt. Nicht zugeordnete Originalklassen bleiben gesondert gekennzeichnet. Mehrere Referenzpunkte werden nicht per Mehrheit zusammengefasst. Unterschiedliche Klassen können unterschiedliche Gebäudeteile oder Beobachtungsdaten betreffen; deshalb heißt Violett „abweichende Bewertungen“, nicht nachgewiesener Quellenfehler.
+
+Die Zeitleiste im Referenz-Reiter zeigt auch spätere Beobachtungen ausgegraut; sie beeinflussen die Kartenfarbe bis dahin nicht. In der Originaltabelle sind sämtliche Bewertungen weiterhin sichtbar. Die anderen Kartenfarben (optische Beobachtungstage und Referenzzuordnung verfügbar) beziehen sich weiterhin auf den gesamten Zeitraum. Radar und Fusion bleiben unberechnet.
+
+**Vorhandene Datenbank weiterverwenden:** `map.sqlite` bleibt unverändert. Server schließen, die aktualisierten Dateien des Ordners `karte` an dieselbe Stelle kopieren (Datenbank behalten), `START_KARTE.bat` starten und im Browser Strg+F5 drücken. Keine erneute Satellitendatenverarbeitung nötig.
+
+Tests: `python test_reference_states.py` prüft zukünftige Labels, gleiche Tage mit abweichenden Klassen, Duplikate und unbekannte Klassen. `python test_map.py` prüft zusätzlich historische Referenzstände gegen die tatsächliche Datenbank.
