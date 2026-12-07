@@ -1,0 +1,101 @@
+{
+  "buildings_with_dated_references": 2968,
+  "building_date_pairs": 5866,
+  "dates": {
+    "2022-03-14": {
+      "pairs": 2968,
+      "labels": {
+        "No Visible Damage": 2361,
+        "Moderate Damage": 247,
+        "Possible Damage": 41,
+        "Severe Damage": 259,
+        "DISAGREEMENT": 10,
+        "Destroyed": 50
+      },
+      "eligible_labels": {
+        "No Visible Damage": 2352,
+        "Moderate Damage": 241,
+        "Severe Damage": 259,
+        "Destroyed": 49
+      },
+      "eligible_with_3_recent_days": 0,
+      "recent_day_counts": {
+        "1": 2948,
+        "0": 20
+      }
+    },
+    "2022-05-07": {
+      "pairs": 378,
+      "labels": {
+        "Moderate Damage": 155,
+        "Possible Damage": 13,
+        "Severe Damage": 185,
+        "Destroyed": 24,
+        "DISAGREEMENT": 1
+      },
+      "eligible_labels": {
+        "Moderate Damage": 155,
+        "Severe Damage": 185,
+        "Destroyed": 24
+      },
+      "eligible_with_3_recent_days": 364,
+      "recent_day_counts": {
+        "6": 372,
+        "5": 6
+      }
+    },
+    "2022-05-08": {
+      "pairs": 787,
+      "labels": {
+        "Moderate Damage": 403,
+        "Possible Damage": 10,
+        "Severe Damage": 342,
+        "Destroyed": 26,
+        "DISAGREEMENT": 6
+      },
+      "eligible_labels": {
+        "Moderate Damage": 401,
+        "Severe Damage": 341,
+        "Destroyed": 26
+      },
+      "eligible_with_3_recent_days": 768,
+      "recent_day_counts": {
+        "7": 603,
+        "6": 180,
+        "0": 3,
+        "5": 1
+      }
+    },
+    "2022-05-12": {
+      "pairs": 1733,
+      "labels": {
+        "Moderate Damage": 1016,
+        "Severe Damage": 538,
+        "Possible Damage": 72,
+        "Destroyed": 87,
+        "DISAGREEMENT": 20
+      },
+      "eligible_labels": {
+        "Moderate Damage": 1014,
+        "Severe Damage": 536,
+        "Destroyed": 87
+      },
+      "eligible_with_3_recent_days": 1637,
+      "recent_day_counts": {
+        "9": 1644,
+        "8": 84,
+        "7": 1,
+        "0": 4
+      }
+    }
+  },
+  "method": {
+    "baseline": "2022-01-01 to 2022-02-23",
+    "recent_window_days": 30,
+    "minimum_valid_pixels": 5,
+    "minimum_valid_fraction_in_raster": 0.8,
+    "minimum_baseline_days": 3,
+    "minimum_recent_days": 1
+  },
+  "interpretation": "Exploratory candidates only. No Visible Damage is not confirmed undamaged. Reference-selected sample, repeated buildings and incomplete spatial matching prevent population-level performance claims. No model trained."
+}
