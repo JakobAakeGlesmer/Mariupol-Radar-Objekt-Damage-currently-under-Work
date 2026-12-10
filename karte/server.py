@@ -4,6 +4,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from urllib.parse import urlparse,parse_qs
 from reference_states import summarize
+from radar_data import radar_series, pair_features
 
 ROOT=Path(__file__).resolve().parent
 def start(database,port,open_browser):
@@ -13,7 +14,7 @@ def start(database,port,open_browser):
         def do_GET(self):
             u=urlparse(self.path);q=parse_qs(u.query)
             try:
-                if u.path in ('/','/index.html','/app.js','/style.css'):
+                if u.path in ('/','/index.html','/app.js','/radar_ui.js','/style.css'):
                     name='index.html' if u.path=='/' else u.path[1:]
                     data=(ROOT/name).read_bytes();mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8'}[name.split('.')[-1]]
                 else:
@@ -26,7 +27,11 @@ def start(database,port,open_browser):
                             result={'date':cutoff,'states':summarize(c.execute('SELECT * FROM refs').fetchall(),cutoff)}
                         elif u.path=='/api/buildings':
                             result=[dict(r) for r in c.execute('SELECT * FROM buildings')]
-                            for r in result:r['geom']=json.loads(r['geom'])
+                            radar_counts={}
+                            if c.execute("SELECT 1 FROM sqlite_master WHERE name='radar' AND type='table'").fetchone():
+                                radar_counts=dict(c.execute('SELECT i,count(DISTINCT day) FROM radar WHERE vv_db IS NOT NULL AND vh_db IS NOT NULL AND vv_count>=5 AND vh_count>=5 AND full_scene_footprint=1 GROUP BY i'))
+                            for r in result:
+                                r['geom']=json.loads(r['geom']);r['radar_days']=radar_counts.get(r['i'],0)
                         elif u.path=='/api/building':
                             i=int(q.get('id',['-1'])[0]);strict=q.get('strict',['0'])[0]=='1'
                             obs=[dict(r) for r in c.execute('SELECT * FROM obs WHERE i=? ORDER BY day,n DESC,f DESC,scene',(i,))]
@@ -35,6 +40,11 @@ def start(database,port,open_browser):
                                 if strict and (r['n']<5 or r['f']<.8):continue
                                 if r['day'] not in chosen:chosen[r['day']]=r
                             result={'observations':list(chosen.values()),'all_scene_count':len(obs),'references':[dict(r) for r in c.execute('SELECT * FROM refs WHERE i=? ORDER BY day,source_id,epoch',(i,))]}
+                            radar=[]
+                            if c.execute("SELECT 1 FROM sqlite_master WHERE name='radar' AND type='table'").fetchone():
+                                radar=[dict(r) for r in c.execute('SELECT * FROM radar WHERE i=? ORDER BY acquired,scene',(i,))]
+                            result['radar']=radar_series(radar)
+                            result['fusion']=pair_features(obs,radar)
                         else:self.send_error(404);return
                     data=json.dumps(result,ensure_ascii=False,separators=(',',':')).encode();mime='application/json; charset=utf-8'
                 self.send_response(200);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)

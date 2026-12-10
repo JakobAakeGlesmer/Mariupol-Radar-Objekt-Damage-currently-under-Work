@@ -34,3 +34,8 @@ Validation so far: JavaScript syntax checked locally. Export has NOT yet been ex
 The returned pilot CSV was checked: 2,600 records, 200 known building IDs, 13 scenes/dates per building, no duplicate building-scene pairs, no missing or nonfinite VV/VH medians. All scene footprints cover the extraction geometries. Valid sampling-cell counts range from 9 to 108. Five dates precede 24 February and eight follow it. See `ergebnisse/radar_pilot_pruefung.json`. This verifies extraction, not damage-detection accuracy.
 
 Use `02_sentinel1_alle_gebaeude.js` for the full export. It creates eight Drive CSV tasks of up to 5,000 buildings each. Start each once under Tasks. Do not mix in the earlier pilot CSV when importing these batches. For 37,089 buildings and 13 scenes, expect 482,157 rows in total, but preserve blank measurements where coverage or masks differ from the pilot. Check actual scene counts and coverage. Full batch execution is not yet verified. The script creates measurement exports only; no classifier or fusion prediction has been trained.
+
+
+## Full import and map integration (10 December 2026)
+
+All eight returned batches passed validation: 482,157 rows, 37,089 buildings, 13 dates. Radar series and prior-only optical/radar feature pairing are now available in the map. This supersedes the pending-execution notes above. See `../karte/RADAR_UPDATE.md` for reproduction, quality rules and limitations, and `../ergebnisse/radar_gesamt_pruefung.json` for the report. Feature pairing is not a trained damage-fusion model.
