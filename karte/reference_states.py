@@ -3,6 +3,7 @@ from collections import defaultdict
 from datetime import date
 
 CLASSES={
+    'Damaged':('damaged','Beschädigt (ohne Schweregrad)','#d68b39'),
     'No Visible Damage':('no_visible','Kein sichtbarer Schaden','#3e986c'),
     'Possible Damage':('possible','Möglicher Schaden','#dfbe3b'),
     'Moderate Damage':('moderate','Mäßiger Schaden','#e6943c'),

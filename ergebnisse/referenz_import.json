@@ -1,0 +1,38 @@
+{
+  "policy": "Unique point intersection; polygons: one positive-area overlap and IoU >=0.5. No nearest-neighbour or majority vote. Undated evidence excluded from time slider.",
+  "sources": {
+    "UNOSAT Azovstal (Codes ungeprüft)": {
+      "file": "Unosat_original2.gpkg",
+      "sha256": "f4029d1bd5607ced1edd68bd96abafa8412034aab6929bf788d98b8d74653a44",
+      "counts": {
+        "no_overlap": 298,
+        "matched": 136
+      },
+      "distinct_buildings": 133
+    },
+    "HRW": {
+      "file": "UKR_Mariupol_HRW.gpkg",
+      "sha256": "df6b09cebf67c4fbf2eb9cfb6558bd4383343d2841ff9a6b30ba596c94de4ab6",
+      "counts": {
+        "no_overlap": 1447,
+        "low_overlap": 151,
+        "multiple_overlap": 29,
+        "matched": 7416
+      },
+      "distinct_buildings": 7416
+    },
+    "Mariupol War": {
+      "file": "buildings.geojson",
+      "sha256": "0e5e96af51ea2303f6d2bf7770e4b76544eaa500237f1dbded64c42e88e429e8",
+      "counts": {
+        "malformed_geometry": 1,
+        "matched": 1042,
+        "observations": 1086,
+        "multiple_overlap": 53,
+        "no_overlap": 273,
+        "low_overlap": 25
+      },
+      "distinct_buildings": 1041
+    }
+  }
+}

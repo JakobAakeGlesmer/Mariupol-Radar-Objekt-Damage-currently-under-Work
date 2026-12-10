@@ -56,3 +56,8 @@ Die Zeitleiste im Referenz-Reiter zeigt auch spätere Beobachtungen ausgegraut; 
 **Vorhandene Datenbank weiterverwenden:** `map.sqlite` bleibt unverändert. Server schließen, die aktualisierten Dateien des Ordners `karte` an dieselbe Stelle kopieren (Datenbank behalten), `START_KARTE.bat` starten und im Browser Strg+F5 drücken. Keine erneute Satellitendatenverarbeitung nötig.
 
 Tests: `python test_reference_states.py` prüft zukünftige Labels, gleiche Tage mit abweichenden Klassen, Duplikate und unbekannte Klassen. `python test_map.py` prüft zusätzlich historische Referenzstände gegen die tatsächliche Datenbank.
+
+
+## Referenzupdate 10.12.2026
+
+Installation, Klassen und Grenzen: [REFERENZEN_UPDATE.md](REFERENZEN_UPDATE.md). Diese Beschreibung ersetzt frühere Aussagen, wonach nur UNOSAT angezeigt wird.
