@@ -1,0 +1,32 @@
+{
+  "file": "Mariupol_S1_Pilot_200_2022.csv",
+  "rows": 2600,
+  "buildings": 200,
+  "dates": [
+    "2022-01-03",
+    "2022-01-15",
+    "2022-01-27",
+    "2022-02-08",
+    "2022-02-20",
+    "2022-03-04",
+    "2022-03-16",
+    "2022-03-28",
+    "2022-04-09",
+    "2022-04-21",
+    "2022-05-03",
+    "2022-05-15",
+    "2022-05-27"
+  ],
+  "scene_count": 13,
+  "unknown_building_ids": 0,
+  "duplicate_building_scene_pairs": 0,
+  "missing_vv_vh": 0,
+  "all_scene_footprints_cover_context": true,
+  "valid_grid_cell_counts": {
+    "min": 9,
+    "max": 108
+  },
+  "prewar_dates": 5,
+  "post_invasion_dates": 8,
+  "interpretation": "Technical export passed. Backscatter over building + 10 m context; not independently validated damage predictions."
+}

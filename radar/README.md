@@ -27,3 +27,10 @@ Validate output, run the full building set in manageable batches, import radar o
 - https://developers.google.com/earth-engine/guides/reducers_reduce_region
 
 Validation so far: JavaScript syntax checked locally. Export has NOT yet been executed against the uploaded Earth Engine asset; remote evaluation and CSV checks remain required.
+
+
+## Pilot result and full export (10 December 2026)
+
+The returned pilot CSV was checked: 2,600 records, 200 known building IDs, 13 scenes/dates per building, no duplicate building-scene pairs, no missing or nonfinite VV/VH medians. All scene footprints cover the extraction geometries. Valid sampling-cell counts range from 9 to 108. Five dates precede 24 February and eight follow it. See `ergebnisse/radar_pilot_pruefung.json`. This verifies extraction, not damage-detection accuracy.
+
+Use `02_sentinel1_alle_gebaeude.js` for the full export. It creates eight Drive CSV tasks of up to 5,000 buildings each. Start each once under Tasks. Do not mix in the earlier pilot CSV when importing these batches. For 37,089 buildings and 13 scenes, expect 482,157 rows in total, but preserve blank measurements where coverage or masks differ from the pilot. Check actual scene counts and coverage. Full batch execution is not yet verified. The script creates measurement exports only; no classifier or fusion prediction has been trained.
