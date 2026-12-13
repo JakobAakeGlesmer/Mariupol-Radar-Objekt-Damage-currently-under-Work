@@ -10,6 +10,17 @@ try:
     def get(path):
         with opener.open('http://127.0.0.1:8766'+path,timeout=30) as r:return json.load(r)
     meta=get('/api/meta');buildings=get('/api/buildings')
+    if meta.get('pilot'):
+        pilots=[b for b in buildings if b['pilot']]
+        assert len(pilots)==meta['pilot']['n']==2901
+        assert sum(b['pilot']['label'] for b in pilots)==549
+        assert {b['pilot']['fold'] for b in pilots}==set(range(1,6))
+        for k,m in meta['pilot']['metrics'].items():
+            matrix=[[0,0],[0,0]]
+            for b in pilots:
+                row=b['pilot']
+                matrix[row['label']][int(row[k]>=.5)]+=1
+            assert matrix==m['confusion']
     assert meta['reference_dates']==sorted(meta['reference_dates'])
     assert get('/api/reference-states?date=2022-02-23')['states']=={}
     refstates=get('/api/reference-states?date=2022-05-28')['states']

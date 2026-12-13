@@ -3,7 +3,11 @@ Jakob Åke Glesmer · Universität Jena
 
 Ziel: Gebäudeschäden aus optischen und Radar-Zeitreihen vergleichen und den Zusatznutzen der Fusion untersuchen.
 
-## Aktueller Stand
+## KI-Pilot vom 13.12.2026
+
+Optik, Radar und Fusion sind für 2.901 Gebäude im räumlichen Test vergleichbar. Siehe [Einrichtung und Auswertung](karte/KI.md). Frühere Angaben zum ausstehenden Training beziehen sich auf die vorherigen Projektstände.
+
+## Früherer Stand
 Die PlanetScope-Messwerte wurden erfolgreich für 37.089 Gebäude und 100 Szenen (33 Tage, Januar–Mai 2022) extrahiert. Dieses Paket enthält den ausgeführten Extraktionscode und eine reproduzierbare erste Analyse der Beobachtungsverfügbarkeit. Es enthält noch kein trainiertes KI-Modell und keine validierte Schadenskarte.
 
 ## Erste Visualisierung öffnen

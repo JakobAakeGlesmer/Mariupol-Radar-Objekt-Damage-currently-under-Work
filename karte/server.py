@@ -8,6 +8,8 @@ from radar_data import radar_series, pair_features
 
 ROOT=Path(__file__).resolve().parent
 def start(database,port,open_browser):
+    model_path=database.with_name('modell.json')
+    pilot=json.loads(model_path.read_text(encoding='utf8')) if model_path.exists() else {}
     def connect():
         c=sqlite3.connect(f'file:{database.resolve().as_posix()}?mode=ro',uri=True);c.row_factory=sqlite3.Row;return c
     class Handler(BaseHTTPRequestHandler):
@@ -21,6 +23,7 @@ def start(database,port,open_browser):
                     with connect() as c:
                         if u.path=='/api/meta':
                             result=json.loads(c.execute("SELECT value FROM meta WHERE key='summary'").fetchone()[0])
+                            result['pilot']=pilot.get('summary')
                             result['reference_dates']=[r[0] for r in c.execute('SELECT DISTINCT day FROM refs WHERE day IS NOT NULL ORDER BY day')]
                         elif u.path=='/api/reference-states':
                             cutoff=q.get('date',[''])[0]
@@ -31,6 +34,7 @@ def start(database,port,open_browser):
                             if c.execute("SELECT 1 FROM sqlite_master WHERE name='radar' AND type='table'").fetchone():
                                 radar_counts=dict(c.execute('SELECT i,count(DISTINCT day) FROM radar WHERE vv_db IS NOT NULL AND vh_db IS NOT NULL AND vv_count>=5 AND vh_count>=5 AND full_scene_footprint=1 GROUP BY i'))
                             for r in result:
+                                r['pilot']=pilot.get('buildings',{}).get(r['bid'])
                                 r['geom']=json.loads(r['geom']);r['radar_days']=radar_counts.get(r['i'],0)
                         elif u.path=='/api/building':
                             i=int(q.get('id',['-1'])[0]);strict=q.get('strict',['0'])[0]=='1'
