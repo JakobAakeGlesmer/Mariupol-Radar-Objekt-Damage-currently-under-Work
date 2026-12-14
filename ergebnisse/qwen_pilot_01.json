@@ -1,0 +1,25 @@
+{
+  "sensor": "optical",
+  "representation": "charts",
+  "outer_fold": 1,
+  "threshold": 0.5,
+  "training": {
+    "n": 2259,
+    "positive": 357
+  },
+  "test": {
+    "n": 575,
+    "positive": 179,
+    "tn": 396,
+    "fp": 0,
+    "fn": 179,
+    "tp": 0,
+    "precision": null,
+    "recall": 0,
+    "f1": 0,
+    "balanced_accuracy": 0.5,
+    "roc_auc": 0.5601122961458157,
+    "average_precision": 0.3544605142140909
+  },
+  "note": "No predicted positives. Precision undefined, reported as zero by original metrics. Exploratory fold. No threshold tuning on test scores."
+}

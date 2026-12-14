@@ -14,6 +14,15 @@ def inputs(folder,r,mode):
     prompt+=' Answer 1 for moderate, severe or destroyed, 0 for no visible damage. Return one digit.'
     return [folder/(r['id']+'_'+s+'.png') for s in sensors],prompt
 
+def prepare(rows,fold,validation,balanced):
+    train,test=split(rows,fold)
+    if validation:
+        if validation==fold:raise ValueError('Validation and outer test must differ')
+        train,test=split(train,validation)
+    counts=[sum(r['label']==k for r in train) for k in [0,1]]
+    weights=[len(train)/(2*n) for n in counts] if balanced else [1.,1.]
+    return train,test,weights
+
 def main():
     import torch
     from PIL import Image
@@ -26,6 +35,8 @@ def main():
     p.add_argument('--smoke',action='store_true')
     p.add_argument('--common',action='store_true',help='Intersect chart and chip populations')
     p.add_argument('--output',type=Path,default=Path('runs'))
+    p.add_argument('--balanced',action='store_true')
+    p.add_argument('--validation',type=int,choices=range(1,6))
     a=p.parse_args()
     if not torch.cuda.is_available():raise RuntimeError('CUDA GPU required by this training script')
     rows=json.loads((a.folder/'manifest.json').read_text())
@@ -34,7 +45,10 @@ def main():
         lookup={r['id']:r for r in other}
         rows=[r for r in rows if r['id'] in lookup]
         assert all(r==lookup[r['id']] for r in rows)
-    train,test=split(rows,a.fold)
+    train,test,weights=prepare(rows,a.fold,a.validation,a.balanced)
+    print('Training weights',weights,'Evaluation', 'validation' if a.validation else 'test',flush=True)
+    if a.validation:a.output=a.output/'validation'/str(a.validation)
+    if a.balanced:a.output=a.output/'balanced'
     set_seed(402)
     random.shuffle(train)
     out=a.output/('common' if a.common else 'all')/a.folder.name/a.mode/str(a.fold)
@@ -42,6 +56,7 @@ def main():
     base='Qwen/Qwen2.5-VL-3B-Instruct'
     out.mkdir(parents=True,exist_ok=True)
     identity=[base,a.mode,a.fold,a.folder.name,a.common,a.smoke,train,test]
+    if a.validation or a.balanced:identity.extend([a.validation,a.balanced,weights])
     digest=hashlib.sha256(json.dumps(identity,sort_keys=True).encode())
     for row in train+test:
         for path in inputs(a.folder,row,a.mode)[0]:
@@ -93,6 +108,7 @@ def main():
     for j in range(start,len(train)):
         r=train[j]
         loss=torch.nn.functional.cross_entropy(logits(r),torch.tensor([r['label']],device='cuda'))
+        loss=loss*weights[r['label']]
         if not torch.isfinite(loss):raise RuntimeError('Nonfinite training loss')
         (loss/min(4,len(train)-4*(j//4))).backward()
         n=j+1
@@ -129,6 +145,8 @@ def main():
     save_json(out/'pred.json',pred)
     if not a.smoke:
         result=dict(key=key,train=len(train),test=len(test),**metrics(pred,test))
+        result.update(weights=weights,outer_fold=a.fold,validation_fold=a.validation,
+                      evaluation='validation' if a.validation else 'test')
         save_json(out/'complete.json',result)
         print(result,flush=True)
     print(out,len(pred))
