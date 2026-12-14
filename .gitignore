@@ -10,3 +10,9 @@ Auswertung_test/
 
 *.sqlite
 *.sqlite-*
+
+/raw/
+/chips/
+/charts/
+/runs/
+/Mariupol_Qwen_Diagramme.zip
