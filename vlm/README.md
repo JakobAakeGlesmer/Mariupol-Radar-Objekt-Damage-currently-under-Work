@@ -34,3 +34,16 @@ python vlm/evaluate.py
 ```
 
 30 Trainingsläufe mit einer Epoche, LoRA-Rang 8 und Lernrate 0,00005. Klassifikation über die beiden nächsten Token 0 und 1. Der Score ist unkalibriert. Schwelle 0,5 vorab festgelegt. Keine Optimierung an Testgebieten. runs/results.json enthält gepoolte Kennzahlen und Konfusionsmatrizen. Für die Karte bleiben die bisherigen RF-Ergebnisse aktiv. Bislang wurden die Diagramme und räumlichen Gruppen geprüft sowie der Auswertungscode mit synthetischen Vorhersagen getestet. Es liegen noch keine Qwen-Ergebnisse vor.
+
+## Radar-Zwischenstand vom 14.12.2026
+
+Mit den beiden Exporten vom 20.02. und 04.03.2022 lassen sich die Radarpaare separat erzeugen. GDAL mit Python-Bindings, NumPy und Pillow werden benötigt.
+
+```bash
+python vlm/radar_pairs.py raw radar_ready/chips
+python vlm/qwen.py radar_ready/chips radar 1 --smoke
+```
+
+Das separat bereitgestellte Radar-ZIP kann alternativ nach radar_ready entpackt werden. Es enthält nur Radar und ein Manifest. Für den endgültigen Vergleich weiterhin chips.py mit beiden Sensoren und die gemeinsame Stichprobe verwenden. Der erste Schritt wurde ausgeführt, das GPU-Training steht aus.
+
+Beide Bilder haben 1538 × 684 Zellen, EPSG:32637 und 10 m Rasterweite. Links steht der Februar, rechts der März. Cyan markiert den OSM-Grundriss. 14 Gebäude überschreiten den Ausschnitt von 160 × 160 m. Von 2.901 Diagrammfällen bleiben 2.887 vollständige Radarpaare, davon 545 mit Schaden. Keine ungültigen Rasterwerte in den ausgelieferten Ausschnitten. Diese Prüfung belegt keine räumliche Genauigkeit der Schadenszuordnung.
