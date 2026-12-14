@@ -1,5 +1,5 @@
 """One independent LoRA adapter per fold, modality and representation."""
-import argparse,json,random
+import argparse,json,random,hashlib,time,math
 from pathlib import Path
 from cohort import split
 
@@ -25,6 +25,7 @@ def main():
     p.add_argument('fold',type=int,choices=range(1,6))
     p.add_argument('--smoke',action='store_true')
     p.add_argument('--common',action='store_true',help='Intersect chart and chip populations')
+    p.add_argument('--output',type=Path,default=Path('runs'))
     a=p.parse_args()
     if not torch.cuda.is_available():raise RuntimeError('CUDA GPU required by this training script')
     rows=json.loads((a.folder/'manifest.json').read_text())
@@ -36,9 +37,23 @@ def main():
     train,test=split(rows,a.fold)
     set_seed(402)
     random.shuffle(train)
-    out=Path('runs')/('common' if a.common else 'all')/a.folder.name/a.mode/str(a.fold)
+    out=a.output/('common' if a.common else 'all')/a.folder.name/a.mode/str(a.fold)
     if a.smoke:train,test,out=train[:4],test[:2],out/'smoke'
     base='Qwen/Qwen2.5-VL-3B-Instruct'
+    out.mkdir(parents=True,exist_ok=True)
+    identity=[base,a.mode,a.fold,a.folder.name,a.common,a.smoke,train,test]
+    digest=hashlib.sha256(json.dumps(identity,sort_keys=True).encode())
+    for row in train+test:
+        for path in inputs(a.folder,row,a.mode)[0]:
+            digest.update(path.read_bytes())
+    key=digest.hexdigest()
+    print('Train',len(train),'Test',len(test),'Output',out,flush=True)
+    if (out/'complete.json').exists():
+        done=json.loads((out/'complete.json').read_text())
+        if done['key']!=key:raise ValueError('Different dataset. Choose a new --output directory.')
+        validate(json.loads((out/'pred.json').read_text()),test)
+        print('Already complete',done)
+        return
     processor=AutoProcessor.from_pretrained(base)
     dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
     net=Qwen2_5_VLForConditionalGeneration.from_pretrained(base,dtype=dtype,attn_implementation='sdpa').to('cuda')
@@ -58,20 +73,80 @@ def main():
         data=processor(text=[text],images=images,return_tensors='pt').to('cuda')
         return net(**data,use_cache=False).logits[:,-1,[d[0] for d in digits]].float()
     opt=torch.optim.AdamW((p for p in net.parameters() if p.requires_grad),lr=5e-5)
+    params={k:p for k,p in net.named_parameters() if p.requires_grad}
+    ck=out/'resume.pt'
+    start=0
+    if ck.exists():
+        state=torch.load(ck,map_location='cpu',weights_only=True)
+        if state['key']!=key or state['params'].keys()!=params.keys():
+            raise ValueError('Incompatible checkpoint. Choose another output folder.')
+        with torch.no_grad():
+            for k,p in params.items():p.copy_(state['params'][k])
+        opt.load_state_dict(state['optimizer'])
+        torch.set_rng_state(state['cpu'])
+        torch.cuda.set_rng_state(state['gpu'])
+        start=state['next']
+        del state
+        print('Restored',start,flush=True)
     net.train()
-    for j,r in enumerate(train):
+    since=time.monotonic()
+    for j in range(start,len(train)):
+        r=train[j]
         loss=torch.nn.functional.cross_entropy(logits(r),torch.tensor([r['label']],device='cuda'))
         if not torch.isfinite(loss):raise RuntimeError('Nonfinite training loss')
         (loss/min(4,len(train)-4*(j//4))).backward()
-        if (j+1)%4==0 or j+1==len(train):
-            torch.nn.utils.clip_grad_norm_(net.parameters(),1.)
-            opt.step();opt.zero_grad()
-        if j%100==0:print(j,len(train),float(loss.detach()),flush=True)
+        n=j+1
+        if n%4==0 or n==len(train):
+            torch.nn.utils.clip_grad_norm_(net.parameters(),1.,error_if_nonfinite=True)
+            opt.step()
+            opt.zero_grad()
+            if not a.smoke and (n%100==0 or n==len(train)):
+                tmp=out/'resume.tmp'
+                torch.save(dict(key=key,next=n,params={k:p.detach().cpu() for k,p in params.items()},
+                                optimizer=opt.state_dict(),cpu=torch.get_rng_state(),gpu=torch.cuda.get_rng_state()),tmp)
+                tmp.replace(ck)
+                print('Saved',n,flush=True)
+        if n%25==0 or n==len(train) or n==start+4:
+            left=(time.monotonic()-since)*(len(train)-n)/(n-start)/60
+            print(f'Train {n}/{len(train)} loss {loss.item():.4f} ETA train {left:.1f} min',flush=True)
     net.eval()
-    with torch.inference_mode():
-        pred={r['id']:logits(r).softmax(1)[0,1].item() for r in test}
-    out.mkdir(exist_ok=True,parents=True)
     net.save_pretrained(out)
-    (out/'pred.json').write_text(json.dumps(pred))
+    progress=out/'partial.json'
+    pred={}
+    if not a.smoke and progress.exists() and start==len(train):
+        saved=json.loads(progress.read_text())
+        if saved['key']==key:pred=saved['pred']
+    with torch.inference_mode():
+        for r in test:
+            if r['id'] in pred:continue
+            score=logits(r).softmax(1)[0,1].item()
+            if not math.isfinite(score):raise ValueError('Nonfinite prediction')
+            pred[r['id']]=score
+            if len(pred)%50==0:
+                save_json(progress,dict(key=key,pred=pred))
+                print('Test',len(pred),len(test),flush=True)
+    validate(pred,test)
+    save_json(out/'pred.json',pred)
+    if not a.smoke:
+        result=dict(key=key,train=len(train),test=len(test),**metrics(pred,test))
+        save_json(out/'complete.json',result)
+        print(result,flush=True)
     print(out,len(pred))
+
+def save_json(path,obj):
+    tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(obj,allow_nan=False))
+    tmp.replace(path)
+
+def validate(pred,test):
+    if set(pred)!={r['id'] for r in test} or not all(0<=v<=1 for v in pred.values()):
+        raise ValueError('Missing or invalid test predictions')
+
+def metrics(pred,test):
+    from sklearn.metrics import precision_score,recall_score,f1_score,confusion_matrix
+    y=[r['label'] for r in test]
+    h=[int(pred[r['id']]>=.5) for r in test]
+    return dict(precision=float(precision_score(y,h,zero_division=0)),recall=float(recall_score(y,h,zero_division=0)),
+                f1=float(f1_score(y,h,zero_division=0)),matrix=confusion_matrix(y,h,labels=[0,1]).tolist())
+
 if __name__=='__main__':main()
