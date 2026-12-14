@@ -40,11 +40,13 @@ def main():
     if a.smoke:train,test,out=train[:4],test[:2],out/'smoke'
     base='Qwen/Qwen2.5-VL-3B-Instruct'
     processor=AutoProcessor.from_pretrained(base)
-    dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float32
+    dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
     net=Qwen2_5_VLForConditionalGeneration.from_pretrained(base,dtype=dtype,attn_implementation='sdpa').to('cuda')
     net.config.use_cache=False
     net=get_peft_model(net,LoraConfig(task_type='CAUSAL_LM',r=8,lora_alpha=16,lora_dropout=.05,
                                      target_modules=['q_proj','v_proj']))
+    for parameter in net.parameters():
+        if parameter.requires_grad: parameter.data=parameter.data.float()
     net.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
     digits=[processor.tokenizer.encode(x,add_special_tokens=False) for x in ['0','1']]
     assert all(len(d)==1 for d in digits)

@@ -1,5 +1,19 @@
 # Qwen-Pilot zum 14.03.2022
 
+## Gemeinsamer Datensatz vom 14.12.2026
+
+Mariupol_Qwen_6_Varianten.zip enthält chips und charts für dieselben 2.883 IDs, davon 544 mit dokumentiertem Schaden und 2.339 ohne sichtbaren Schaden. Beide Ordner im Projektverzeichnis entpacken. Ältere Einzeldownloads sind dafür entbehrlich. Der GPU-Funktionstest in Start_Qwen.ipynb benötigt das gemeinsame Daten-ZIP und das GitHub-Repository als ZIP. Das Notebook wurde auf Syntax geprüft, noch nicht auf einer GPU ausgeführt. Die bisherigen Kartenprognosen stammen weiterhin vom Random Forest.
+
+Zur Reproduktion mit GDAL, NumPy und Pillow aus dem Projektverzeichnis die Radarpaare mit radar_pairs.py erstellen und anschließend ausführen:
+
+```bash
+python vlm/optical_pairs.py february upload radar_ready/chips ready/chips
+```
+
+february enthält die beiden Original-TIFFs vom 14.02. Im Ordner upload liegen Planet_Maerz_klein.tif und die Originalmaske 20220313_081518_44_227b_3B_udm2_clip.tif. Der März-Ausschnitt reicht von 385500/5222100 bis 401400/5214600 in EPSG:32637. Alle vier Raster wurden anhand der Geotransformation auf denselben Pixelbereich zugeschnitten. Für RGB gilt für beide Aufnahmen dieselbe feste Darstellung clip((SR-Rohwert − 150)/1950, 0, 1) hoch 0,8. Ungültige Pixel bleiben schwarz. Mindestens 90 % des Ausschnitts und 95 % des zentralen 32 × 32-Bildbereichs müssen klar und gültig sein. Von 2.887 Radarpaaren entfielen eines im Februar und drei im März. In der Reihenfolge der fünf Testgebiete verbleiben 575, 580, 578, 571 und 579 Fälle. Zum Packen des Datensatzes wurden die Diagramme auf die IDs aus ready/chips/manifest.json begrenzt und dieses Manifest für beide Ordner verwendet. Die nachstehende frühere Rasterio-Variante mit vollständigen TIFFs verwendet andere RGB-Skalierung. Für die Reproduktion des aktuellen Pakets gilt der GDAL-Weg oben.
+
+## Ursprünglicher Versuchsplan
+
 Geplant sind zwei getrennte Experimente mit jeweils drei unabhängigen LoRA-Adaptern pro Testgebiet. Jeder Lauf beginnt mit Qwen2.5-VL-3B-Instruct. Optik und Radar sehen je ein Bild, die Fusion erhält beide Bilder in derselben Anfrage. UNOSAT Livoberezhnyi liefert ausschließlich die Zielklasse für die Verlustfunktion und die spätere Prüfung. Kein Kartenhintergrund, keine Referenzmarkierung, keine RF-Scores im Prompt. Die Zuordnung stammt aus dem geprüften März-Pilotbestand in modell.json. Klasse 1 umfasst mäßigen und schweren Schaden sowie Zerstörung, Klasse 0 bedeutet kein sichtbarer Schaden. Keine Aussage über den Schadenstag.
 
 ## Stand
